@@ -11,10 +11,6 @@
 #ifndef _stddecl_h_
 #define _stddecl_h_
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #define _BSD_SOURCE
 #define _SVID_SOURCE
 #ifndef _DEFAULT_SOURCE
@@ -29,6 +25,7 @@
 #include <limits.h>
 #include <unistd.h>
 #include <assert.h>
+#include <stdbool.h>
 #include <fcntl.h>
 #include <setjmp.h>
 #include <sys/stat.h>
@@ -269,7 +266,6 @@ if( fail == 0 && (t)->statefile && KEEPFILE == 0 ) unlink((t)->statefile)
 #define Extern extern "C"
 #else
 #define Extern extern
-typedef enum { false, true } bool;
 #endif
 
 typedef const char cchar;

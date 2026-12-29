@@ -12,6 +12,8 @@
 
 #include "decl.h"
 #include "CSample.c"
+#include "common.c"
+#include "Integrate.c"
 
 /*********************************************************************/
 

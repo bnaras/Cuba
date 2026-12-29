@@ -40,7 +40,3 @@ static inline count SampleExtra(This *t, cBounds *b)
 }
 #endif
 
-#include "common.c"
-
-#include "Integrate.c"
-

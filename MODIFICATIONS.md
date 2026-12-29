@@ -41,10 +41,13 @@ removed in December 2026.
 |---|---|---|
 | June 2023 to April 2025 | `makefile.in` | Only the library with the C interface is built. |
 | November 2025 | `configure.ac`, `configure`, `config.h.in`, `config.guess`, `config.sub`, `install-sh` | Support for WebAssembly, and newer versions of the GNU files. |
+| December 2026 | the files of the two lines above | Deleted. The R package compiles the library with its own `src/Makevars`. The demos, the tools and the interface to Mathematica are still here, but need the original files to be built. |
+| December 2026 | `src/common/Global.c` | Deleted. Its last function, `cubaverbose`, is not in `cuba.h`, and the R package did not use it. |
+| December 2026 | `src/common/CSample.c`; `Cuhre.c`, `Divonne.c`, `Suave.c`, `Vegas.c` | `common.c` and `Integrate.c` are included by the main file of each routine, not by `CSample.c`, so that no routine needs its own include path. |
+| December 2026 | `src/common/stddecl.h` | `bool` comes from `stdbool.h`, as the previous definition is not valid in C23. `config.h` is no longer included. |
 
-The R package also contains two modified copies of files from Cuba outside
-this directory: `src/Cuba-win` (`config.h` and `Makefile` for Windows) and
-`inst/include/cuba.h` (without the `long long int` interface).
+The R package also contains a modified copy of a file from Cuba outside this
+directory: `inst/include/cuba.h` (without the `long long int` interface).
 
 The complete history is at <https://github.com/bnaras/Cuba>, in the branch
 `R_pkg`. The branch `main` contains the original files.
