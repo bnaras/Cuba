@@ -20,7 +20,7 @@ Extern void EXPORT(Suave)(ccount ndim, ccount ncomp,
   cint flags, cint seed,
   cnumber mineval, cnumber maxeval,
   cnumber nnew, cnumber nmin, creal flatness,
-  cchar *statefile, Spin **pspin,
+  cchar *statefile, void *spin,	/* spin is ignored */
   count *pnregions, number *pneval, int *pfail,
   real *integral, real *error, real *prob)
 {
@@ -43,13 +43,10 @@ Extern void EXPORT(Suave)(ccount ndim, ccount ncomp,
   t.nmin = IMax(nmin, 2);
   t.flatness = flatness;
   t.statefile = statefile;
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
 
   *pfail = Integrate(&t, integral, error, prob);
   *pnregions = t.nregions;
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 
 /*********************************************************************/
@@ -60,7 +57,7 @@ Extern void EXPORT(suave)(ccount *pndim, ccount *pncomp,
   cint *pflags, cint *pseed,
   cnumber *pmineval, cnumber *pmaxeval,
   cnumber *pnnew, cnumber *pnmin, creal *pflatness,
-  cchar *statefile, Spin **pspin,
+  cchar *statefile, void *spin,	/* spin is ignored */
   count *pnregions, number *pneval, int *pfail,
   real *integral, real *error, real *prob, cint statefilelen)
 {
@@ -83,12 +80,9 @@ Extern void EXPORT(suave)(ccount *pndim, ccount *pncomp,
   t.nmin = IMax(*pnmin, 2);
   t.flatness = *pflatness;
   CString(t.statefile, statefile, statefilelen);
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
 
   *pfail = Integrate(&t, integral, error, prob);
   *pnregions = t.nregions;
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 

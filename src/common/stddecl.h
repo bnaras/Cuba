@@ -33,15 +33,6 @@
 #include <setjmp.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#ifdef HAVE_FORK
-#include <sys/wait.h>
-#include <sys/socket.h>
-#include <signal.h>
-#ifdef HAVE_SHMGET
-#include <sys/ipc.h>
-#include <sys/shm.h>
-#endif
-#endif
 
 #ifdef HAVE_ALLOCA_H
 #include <alloca.h>
@@ -183,71 +174,13 @@ enum { uninitialized = 0x61627563 };
 #define Array(type, var, n1, n2) type (*var)[n2] = my_alloca((n1)*(n2)*sizeof(type))
 #endif
 
-#define FORK_ONLY(...)
-#define SHM_ONLY(...)
-#define ShmAlloc(...)
-#define ShmFree(...)
-
 #ifdef MLVERSION
 #define ML_ONLY(...) __VA_ARGS__
 #define ML_NOT(...)
 #else
 #define ML_ONLY(...)
 #define ML_NOT(...) __VA_ARGS__
-
-#define CORE_MASTER (int []){32768}
-#define MasterInit() do if( !cubafun_.init ) { \
-  cubafun_.init = true; \
-  if( cubafun_.initfun ) cubafun_.initfun(cubafun_.initarg, CORE_MASTER); \
-} while( 0 )
-#define MasterExit() do if( cubafun_.init ) { \
-  cubafun_.init = false; \
-  if( cubafun_.exitfun ) cubafun_.exitfun(cubafun_.exitarg, CORE_MASTER); \
-} while( 0 )
-#define Invalid(s) ((s) == NULL || *(int *)(s) == -1)
-
-#ifdef HAVE_FORK
-#undef FORK_ONLY
-#define FORK_ONLY(...) __VA_ARGS__
-
-#ifdef HAVE_SHMGET
-#undef SHM_ONLY
-#define SHM_ONLY(...) __VA_ARGS__
-
-#define MasterAlloc(t) \
-  t->shmid = shmget(IPC_PRIVATE, t->nframe*SAMPLESIZE, IPC_CREAT | 0600)
-#define MasterFree(t) shmctl(t->shmid, IPC_RMID, NULL)
-#define WorkerAlloc(t)
-#define WorkerFree(r)
-
-#undef ShmAlloc
-#define ShmAlloc(t, who) \
-  who##Alloc(t); \
-  if( t->shmid != -1 ) { \
-    t->frame = shmat(t->shmid, NULL, 0); \
-    if( t->frame == (void *)-1 ) Abort("shmat"); \
-  }
-
-#undef ShmFree
-#define ShmFree(t, who) \
-  if( t->shmid != -1 ) { \
-    shmdt(t->frame); \
-    who##Free(t); \
-  }
-
 #endif
-#endif
-#endif
-  
-#define FrameAlloc(t, who) \
-  SHM_ONLY(ShmAlloc(t, who) else) \
-  MemAlloc(t->frame, t->nframe*SAMPLESIZE);
-
-#define FrameFree(t, who) \
-  DIV_ONLY(if( t->nframe )) { \
-    SHM_ONLY(ShmFree(t, who) else) \
-    free(t->frame); \
-  }
 
 
 #define StateDecl \
@@ -417,47 +350,7 @@ typedef double real;
 
 typedef const real creal;
 
-typedef void (*subroutine)(void *, cint *);
-
-typedef struct {
-  subroutine initfun;
-  void *initarg;
-  subroutine exitfun;
-  void *exitarg;
-  bool init;
-} coreinit;
-
-/* Added for gcc 10.x default -fno-common. Global used by several funcs in Cuba-4.2+ */
-/* CONCERN: Should this be static? I made it so because I don't understand how */
-/* Parallel.c refers to it with no declaration in scope! Also Data.c doesn't used it!*/
-
-#ifndef _data_c_source
-static coreinit cubafun_;
-#endif
-
-typedef struct {
-  int ncores, naccel;
-  int pcores, paccel;
-} corespec;
-
-typedef struct {
-  int fd, pid;
-} fdpid;
-
-typedef struct {
-  corespec spec;
-  fdpid fp[];
-} Spin;
-
-
 struct _this;
-
-typedef struct {
-  void (*worker)(struct _this *, csize_t, cint, cint);
-  struct _this *thisptr;
-  size_t thissize;
-} dispatch;
-
 
 typedef unsigned int state_t;
 

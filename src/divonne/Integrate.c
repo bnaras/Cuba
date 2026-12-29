@@ -66,8 +66,6 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
       BadDimension(t, t->key2) ||
       ((t->key3 & -2) && BadDimension(t, t->key3)) ) return -1;
 
-  FORK_ONLY(t->nframe = 0;)
-
   AllocGiven(t);
   SamplesIni(&t->samples[0]);
   SamplesIni(&t->samples[1]);
@@ -77,8 +75,6 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     IniRandom(t);
   t->epsabs = Max(t->epsabs, NOTZERO);
   t->totals = state->totals;
-
-  ForkCores(t);
 
   if( (fail = setjmp(t->abort)) ) goto abort;
 
@@ -356,7 +352,7 @@ refine:
       switch( todo ) {
       case 1:	/* get spread right */
         region->isamples = 1;
-        ExploreSerial(t, state->iregion);
+        Explore(t, state->iregion);
         break;
 
       case 3:	/* sample region again with more points */
@@ -368,7 +364,7 @@ refine:
         t->phase = 3;
         region->isamples = 2;
         t->samples[2].sampler(t, state->iregion);
-        ExploreSerial(t, state->iregion);
+        Explore(t, state->iregion);
         ++region->depth;	/* misused for df here */
         ++df;
       }
@@ -498,8 +494,6 @@ refine:
 #endif
 
 abort:
-  FORK_ONLY(FrameFree(t, Master);)
-
   RuleFree(t);
   SamplesFree(&t->samples[2]);
   SamplesFree(&t->samples[1]);

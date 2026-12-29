@@ -54,8 +54,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   if( BadComponent(t) ) return -2;
   if( BadDimension(t) ) return -1;
 
-  FrameAlloc(t, Master);
-  ForkCores(t);
+  MemAlloc(t->frame, t->nbatch*SAMPLESIZE);
   Alloc(bins, t->nbatch*t->ndim);
 
   if( (fail = setjmp(t->abort)) ) goto abort;
@@ -224,7 +223,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 abort:
   PutGrid(t, state_grid);
   free(bins);
-  FrameFree(t, Master);
+  free(t->frame);
 
   StateRemove(t);
 

@@ -57,9 +57,6 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   if( BadComponent(t) ) return -2;
   if( BadDimension(t) ) return -1;
 
-  ShmAlloc(t, Master);
-  ForkCores(t);
-
   if( (fail = setjmp(t->abort)) ) goto abort;
 
   t->epsabs = Max(t->epsabs, NOTZERO);
@@ -356,7 +353,6 @@ abort:
     anchor = anchor->next;
     free(region);
   }
-  ShmFree(t, Master);
 
   StateRemove(t);
 

@@ -27,7 +27,7 @@ static void Iterate(This *t, count iregion, cint depth, cint isamples,
   if( isamples < 0 ) Split(t, iregion);
   else {
     region->isamples = isamples;
-    ExploreSerial(t, iregion);
+    Explore(t, iregion);
   }
 
   ireg = iregion + RegionPtr(iregion)->next;
@@ -36,7 +36,6 @@ static void Iterate(This *t, count iregion, cint depth, cint isamples,
     region = RegionPtr(ireg);
     if( region->depth > 0 ) {
       --region->depth;
-FORK_ONLY(more:)
       ireg = Explore(t, ireg);
       if( ireg == -1 ) return;
       region = RegionPtr(ireg);
@@ -44,8 +43,6 @@ FORK_ONLY(more:)
     if( region->depth < 0 ) mreg = IMax(mreg, ireg);
     ireg += region->next;
   } while( ireg > 0 );
-
-  FORK_ONLY(if( t->running ) goto more;)
 
   maxsplit = 1;
   for( ireg = mreg; ireg >= iregion; --ireg ) {

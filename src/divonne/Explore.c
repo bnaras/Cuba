@@ -13,7 +13,7 @@ typedef struct {
 
 /*********************************************************************/
 
-static int ExploreSerial(This *t, ccount iregion)
+static int Explore(This *t, ccount iregion)
 {
   csize_t regionsize = RegionSize;
   Region *region = RegionPtr(iregion);

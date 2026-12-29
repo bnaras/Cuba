@@ -70,8 +70,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 
   RuleAlloc(t);
   t->mineval = IMax(t->mineval, t->rule.n + 1);
-  FrameAlloc(t, Master);
-  ForkCores(t);
+  MemAlloc(t->frame, t->rule.n*SAMPLESIZE);
 
   if( (fail = setjmp(t->abort)) ) goto abort;
 
@@ -279,7 +278,7 @@ abort:
     cur = cur->next;
     free(pool);
   }
-  FrameFree(t, Master);
+  free(t->frame);
   RuleFree(t);
 
   StateRemove(t);

@@ -106,13 +106,6 @@ typedef struct _this {
   Integrand integrand;
   void *userdata;
   number nvec;
-#ifdef HAVE_FORK
-  SHM_ONLY(int shmid;)
-  Spin *spin;
-  real *frame;
-  number nframe;
-  int running;
-#endif
   PeakFinder peakfinder;
 #endif
   real epsrel, epsabs;

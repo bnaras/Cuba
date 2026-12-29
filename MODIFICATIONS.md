@@ -4,7 +4,7 @@ The original is Cuba 4.2.2 of 28 February 2022 by Thomas Hahn,
 <https://feynarts.de/cuba/>.
 
 It was modified by Balasubramanian Narasimhan for the R package `cubature`
-between June 2023 and April 2026. The original author is not responsible for
+between June 2023 and December 2026. The original author is not responsible for
 these changes. Please report problems with this version at
 <https://github.com/bnaras/cubature/issues>, not to the original author.
 
@@ -29,6 +29,11 @@ in the original files have been kept.
 | June 2023 | `src/common/stddecl.h` | The macro `alloca` is renamed `my_alloca`. |
 | April 2025 | `src/common/sock.h` | Debugging messages use R warnings. |
 | April 2025 to April 2026 | `src/common/r_helpers.c`, `r_helpers.h` | New files. |
+| December 2026 | `src/common/Fork.c`, `Parallel.c`, `sock.h` (deleted), `CSample.c`, `Data.c`, `Global.c`, `MSample.c`, `stddecl.h`; `cuba.h`; `makefile.in`; `decl.h`, `Integrate.c` and the main file in `src/cuhre`, `src/divonne`, `src/suave`, `src/vegas`; `Explore.c`, `Iterate.c` in `src/divonne` | The code that samples in several processes, with sockets and shared memory, is removed. The R package never compiled it. The functions `cubafork`, `cubawait`, `cubacores`, `cubaaccel`, `cubainit` and `cubaexit` are gone. The argument `spin` of the four routines is kept, but ignored. |
+
+The lines above about `cubafun_`, `cubainit`, `cubaexit`, `Fork.c`,
+`Parallel.c` and `sock.h` from 2023 and 2025 describe changes to code that was
+removed in December 2026.
 
 ## Changes to the build system
 

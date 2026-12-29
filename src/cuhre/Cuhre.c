@@ -18,7 +18,7 @@ Extern void EXPORT(Cuhre)(ccount ndim, ccount ncomp,
   Integrand integrand, void *userdata, cnumber nvec,
   creal epsrel, creal epsabs,
   cint flags, cnumber mineval, cnumber maxeval,
-  ccount key, cchar *statefile, Spin **pspin,
+  ccount key, cchar *statefile, void *spin,	/* spin is ignored */
   count *pnregions, number *pneval, int *pfail,
   real *integral, real *error, real *prob)
 {
@@ -38,13 +38,10 @@ Extern void EXPORT(Cuhre)(ccount ndim, ccount ncomp,
   t.maxeval = maxeval;
   t.key = key;
   t.statefile = statefile;
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
  
   *pfail = Integrate(&t, integral, error, prob);
   *pnregions = t.nregions;
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 
 /*********************************************************************/
@@ -53,7 +50,7 @@ Extern void EXPORT(cuhre)(ccount *pndim, ccount *pncomp,
   Integrand integrand, void *userdata, cnumber *pnvec,
   creal *pepsrel, creal *pepsabs,
   cint *pflags, cnumber *pmineval, cnumber *pmaxeval,
-  ccount *pkey, cchar *statefile, Spin **pspin,
+  ccount *pkey, cchar *statefile, void *spin,	/* spin is ignored */
   count *pnregions, number *pneval, int *pfail,
   real *integral, real *error, real *prob, cint statefilelen)
 {
@@ -73,12 +70,9 @@ Extern void EXPORT(cuhre)(ccount *pndim, ccount *pncomp,
   t.maxeval = *pmaxeval;
   t.key = *pkey;
   CString(t.statefile, statefile, statefilelen);
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
 
   *pfail = Integrate(&t, integral, error, prob);
   *pnregions = t.nregions;
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 

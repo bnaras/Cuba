@@ -37,10 +37,6 @@ typedef struct _this {
   Integrand integrand;
   void *userdata;
   number nvec;
-#ifdef HAVE_FORK
-  SHM_ONLY(int shmid;)
-  Spin *spin;
-#endif
 #endif
   real *frame;
   real epsrel, epsabs;
@@ -53,8 +49,6 @@ typedef struct _this {
   RNGState rng;
   jmp_buf abort;
 } This;
-
-#define nframe nbatch
 
 typedef const This cThis;
 

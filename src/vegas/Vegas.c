@@ -20,7 +20,7 @@ Extern void EXPORT(Vegas)(ccount ndim, ccount ncomp,
   cnumber mineval, cnumber maxeval,
   cnumber nstart, cnumber nincrease,
   cnumber nbatch, cint gridno,
-  cchar *statefile, Spin **pspin,
+  cchar *statefile, void *spin,	/* spin is ignored */
   number *pneval, int *pfail,
   real *integral, real *error, real *prob)
 {
@@ -44,12 +44,9 @@ Extern void EXPORT(Vegas)(ccount ndim, ccount ncomp,
   t.nbatch = nbatch;
   t.gridno = gridno;
   t.statefile = statefile;
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
 
   *pfail = Integrate(&t, integral, error, prob);
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 
 /*********************************************************************/
@@ -60,7 +57,7 @@ Extern void EXPORT(vegas)(ccount *pndim, ccount *pncomp,
   cnumber *pmineval, cnumber *pmaxeval,
   cnumber *pnstart, cnumber *pnincrease, 
   cnumber *pnbatch, cint *pgridno,
-  cchar *statefile, Spin **pspin,
+  cchar *statefile, void *spin,	/* spin is ignored */
   number *pneval, int *pfail,
   real *integral, real *error, real *prob, cint statefilelen)
 {
@@ -84,11 +81,8 @@ Extern void EXPORT(vegas)(ccount *pndim, ccount *pncomp,
   t.nbatch = *pnbatch;
   t.gridno = *pgridno;
   CString(t.statefile, statefile, statefilelen);
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
 
   *pfail = Integrate(&t, integral, error, prob);
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 

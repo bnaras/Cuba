@@ -56,10 +56,6 @@ typedef struct _this {
   Integrand integrand;
   void *userdata;
   number nvec;
-#ifdef HAVE_FORK
-  SHM_ONLY(int shmid;)
-  Spin *spin;
-#endif
 #endif
   real *frame;
   real epsrel, epsabs;
@@ -71,8 +67,6 @@ typedef struct _this {
   Rule rule;
   jmp_buf abort;
 } This;
-
-#define nframe rule.n
 
 typedef const This cThis;
 

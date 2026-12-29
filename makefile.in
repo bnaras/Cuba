@@ -82,7 +82,7 @@ tools = $(srcdir)/tools
 
 
 COMMON_DEPS = $(common)/stddecl.h $(common)/ChiSquare.c $(common)/Erf.c
-COMMON_CDEPS = $(COMMON_DEPS) $(common)/CSample.c $(common)/Parallel.c $(common)/sock.h
+COMMON_CDEPS = $(COMMON_DEPS) $(common)/CSample.c
 COMMON_TMDEPS = $(COMMON_DEPS) $(common)/MSample.c
 
 RNG_DEPS = $(common)/Random.c $(common)/KorobovCoeff.c
@@ -143,11 +143,6 @@ $(LIB)(r_helpers.o): $(common)/r_helpers.c
 	$(CC) $(CFLAGS) -DNOUNDERSCORE -c -o r_helpers.o $(common)/r_helpers.c
 
 
-$(LIB)(Fork.o): $(common)/Fork.c $(common)/stddecl.h $(common)/sock.h
-	$(CC) $(CFLAGS) -DNOUNDERSCORE -c -o Fork.o $(common)/Fork.c
-
-
-
 $(LIB)(Global.o): $(common)/Global.c $(common)/stddecl.h
 	$(CC) $(CFLAGS) -DNOUNDERSCORE -c -o Global.o $(common)/Global.c
 
@@ -161,7 +156,6 @@ $(LIB): $(LIB)(Vegas.o)     \
 	$(LIB)(Suave.o)     \
 	$(LIB)(Divonne.o)   \
 	$(LIB)(Cuhre.o)     \
-	$(LIB)(Fork.o)      \
 	$(LIB)(Global.o)    \
 	$(LIB)(r_helpers.o) \
 	$(LIB)(Data.o)

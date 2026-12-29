@@ -44,8 +44,6 @@ static void DoSample(This *t, cnumber n, real *x, real *f
 /*********************************************************************/
 
 #ifdef DIVONNE
-#define Explore ExploreSerial
-
 static count SampleExtra(This *t, cBounds *b)
 {
   count n, nget;
@@ -82,9 +80,6 @@ static count SampleExtra(This *t, cBounds *b)
 /*********************************************************************/
 
 #include "common.c"
-
-#define ForkCores(t)
-#define WaitCores(t)
 
 #include "Integrate.c"
 

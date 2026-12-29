@@ -113,15 +113,6 @@ void llCuhre(const int ndim, const int ncomp,
   int *nregions, long long int *neval, int *fail,
   cubareal integral[], cubareal error[], cubareal prob[]);
 
-void cubafork(void *pspin);
-void cubawait(void *pspin);
-
-void cubacores(const int *n, const int *p);
-void cubaaccel(const int *n, const int *p);
-
-void cubainit(void (*f)(void), void *arg);
-void cubaexit(void (*f)(void), void *arg);
-
 #ifdef __cplusplus
 }
 #endif

@@ -24,7 +24,7 @@ Extern void EXPORT(Divonne)(ccount ndim, ccount ncomp,
   creal border, creal maxchisq, creal mindeviation,
   cnumber ngiven, ccount ldxgiven, real *xgiven,
   cnumber nextra, PeakFinder peakfinder,
-  cchar *statefile, Spin **pspin,
+  cchar *statefile, void *spin,	/* spin is ignored */
   int *pnregions, number *pneval, int *pfail,
   real *integral, real *error, real *prob)
 {
@@ -56,13 +56,10 @@ Extern void EXPORT(Divonne)(ccount ndim, ccount ncomp,
   t.nextra = nextra;
   t.peakfinder = peakfinder;
   t.statefile = statefile;
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
 
   *pfail = Integrate(&t, integral, error, prob);
   *pnregions = t.nregions;
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 
 /*********************************************************************/
@@ -76,7 +73,7 @@ Extern void EXPORT(divonne)(ccount *pndim, ccount *pncomp,
   creal *pborder, creal *pmaxchisq, creal *pmindeviation,
   cnumber *pngiven, ccount *pldxgiven, real *xgiven,
   cnumber *pnextra, PeakFinder peakfinder,
-  cchar *statefile, Spin **pspin,
+  cchar *statefile, void *spin,	/* spin is ignored */
   int *pnregions, number *pneval, int *pfail,
   real *integral, real *error, real *prob, cint statefilelen)
 {
@@ -108,12 +105,9 @@ Extern void EXPORT(divonne)(ccount *pndim, ccount *pncomp,
   t.nextra = *pnextra;
   t.peakfinder = peakfinder;
   CString(t.statefile, statefile, statefilelen);
-  FORK_ONLY(t.spin = Invalid(pspin) ? NULL : *pspin;)
 
   *pfail = Integrate(&t, integral, error, prob);
   *pnregions = t.nregions;
   *pneval = t.neval;
-
-  WaitCores(&t, pspin);
 }
 
