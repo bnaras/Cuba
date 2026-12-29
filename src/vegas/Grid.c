@@ -61,8 +61,9 @@ static void RefineGrid(cThis *t, Grid grid, Grid margsum)
   }
   norm += margsum[NBINS - 1] = .5*(prev + cur);
 
-  if( norm == 0 ) return;
+  /* keep the grid if the sum is 0 or NaN, or too small or large to invert */
   norm = 1/norm;
+  if( norm == 0 || !isfinite(norm) ) return;
 
   /* compute the importance function for each bin */
   avgperbin = 0;
