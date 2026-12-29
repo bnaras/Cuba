@@ -61,6 +61,9 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     Print(out);
   }
 
+  t->neval = t->nregions = 0;
+  t->nextdim = 0;
+
   if( BadComponent(t) ) return -2;
   if( BadDimension(t, t->key1) ||
       BadDimension(t, t->key2) ||

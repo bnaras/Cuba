@@ -13,7 +13,10 @@ typedef struct {
 
 /*********************************************************************/
 
-static int Explore(This *t, ccount iregion)
+/* Does not return if no component has usable values in the region. Its
+   average, and so the integral, is then NaN or infinite in any case. */
+
+static void Explore(This *t, ccount iregion)
 {
   csize_t regionsize = RegionSize;
   Region *region = RegionPtr(iregion);
@@ -97,7 +100,7 @@ skip:
     Result *r = &result[comp];
     real ftmp, err;
 
-    if( e->xmin ) {	/* not all NaNs */
+    if( e->xmin && e->xmax ) {	/* not all NaN or infinite */
       t->selectedcomp = comp;
       XCopy(xtmp, e->xmin);
       ftmp = FindMinimum(t, bounds, xtmp, e->fmin);
@@ -125,10 +128,7 @@ skip:
 
   t->neval_opt += t->neval;
 
-  if( maxcomp == -1 ) { /* all NaNs */
-    region->depth = 0;
-    return -1;
-  }
+  if( maxcomp == -1 ) longjmp(t->abort, -99);
 
   region->cutcomp = maxcomp;
   r = RegionResult(region) + maxcomp;
@@ -154,7 +154,5 @@ skip:
   }
 
   if( region->depth ) Split(t, iregion);
-
-  return iregion;
 }
 

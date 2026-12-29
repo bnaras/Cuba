@@ -18,6 +18,9 @@ in the original files have been kept.
 |---|---|---|
 | June 2023 | `src/cuhre/common.c` | Cuhre accepts integrals in one dimension. The original requires at least two. |
 | June 2023 | `src/suave/Integrate.c` | Suave uses `nnew` samples for the left region when the smallest fluctuation is not finite. |
+| December 2026 | `src/divonne/Explore.c`, `Iterate.c` | Divonne stops with the code -99 when no component has a smallest and a largest value in a region, as all its values are NaN or infinite. The original went on with the region index -1 or with points that were not set, and could crash. |
+| December 2026 | `src/divonne/Split.c`, `decl.h`, `Integrate.c` | The counter for the next dimension to cut starts at 0 in each call. The original kept it from one call to the next. |
+| December 2026 | `Integrate.c` in `src/cuhre`, `src/divonne`, `src/suave`, `src/vegas` | The numbers of evaluations and regions are 0 when the routine refuses the number of dimensions or components. In the original they were not set. |
 
 ## Changes for use within R
 

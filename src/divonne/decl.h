@@ -124,6 +124,7 @@ typedef struct _this {
   number neval, neval_opt, neval_cut, nrand;
   count phase;
   count selectedcomp, size;
+  count nextdim;	/* the next dimension to cut where the integrand is flat */
   Samples samples[3];
   Totals *totals;
   Rule rule7, rule9, rule11, rule13;

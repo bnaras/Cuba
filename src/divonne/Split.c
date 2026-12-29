@@ -41,7 +41,6 @@ static void SomeCut(This *t, Cut *cut, Bounds *b)
   Vector(real, xmid, NDIM);
   real ymid, maxdev;
   count dim, maxdim;
-  static count nextdim = 0;
 
   for( dim = 0; dim < t->ndim; ++dim )
     xmid[dim] = .5*(b[dim].upper + b[dim].lower);
@@ -65,8 +64,8 @@ static void SomeCut(This *t, Cut *cut, Bounds *b)
     }
   }
 
-  if( maxdev > 0 ) nextdim = 0;
-  else maxdim = nextdim++ % t->ndim;
+  if( maxdev > 0 ) t->nextdim = 0;
+  else maxdim = t->nextdim++ % t->ndim;
 
   cut->i = Upper(maxdim);
   cut->save = b[maxdim].upper;

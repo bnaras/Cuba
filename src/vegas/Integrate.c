@@ -51,6 +51,8 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     Print(out);
   }
 
+  t->neval = 0;
+
   if( BadComponent(t) ) return -2;
   if( BadDimension(t) ) return -1;
 

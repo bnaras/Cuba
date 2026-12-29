@@ -36,8 +36,7 @@ static void Iterate(This *t, count iregion, cint depth, cint isamples,
     region = RegionPtr(ireg);
     if( region->depth > 0 ) {
       --region->depth;
-      ireg = Explore(t, ireg);
-      if( ireg == -1 ) return;
+      Explore(t, ireg);
       region = RegionPtr(ireg);
     }
     if( region->depth < 0 ) mreg = IMax(mreg, ireg);
