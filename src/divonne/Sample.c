@@ -59,7 +59,7 @@ static void SampleSobol(This *t, ccount iregion)
 
   FCopy(avg, f);
   f += t->ncomp;
-  for( i = 2; i < n; ++i )
+  for( i = 1; i < n; ++i )
     for( comp = 0; comp < t->ncomp; ++comp )
       avg[comp] += *f++;
 
