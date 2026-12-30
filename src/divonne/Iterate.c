@@ -6,10 +6,15 @@
 */
 
 
+/* The region is divided at least once. Its parts are divided further only
+   while the evaluations, with those that the main integration needs for the
+   new regions, are not more than limit. */
+
 static void Iterate(This *t, count iregion, cint depth, cint isamples,
-  Totals *totals)
+  cnumber limit, Totals *totals)
 {
   csize_t regionsize = RegionSize;
+  ccount nregions = t->nregions;
   Region *parent, *region;
   typedef struct {
     real avg, err, spread, spreadsq;
@@ -36,6 +41,8 @@ static void Iterate(This *t, count iregion, cint depth, cint isamples,
     region = RegionPtr(ireg);
     if( region->depth > 0 ) {
       --region->depth;
+      if( t->neval + (real)(t->nregions - nregions)*t->samples[1].n > limit )
+        region->depth = 0;	/* sample it, but do not divide it */
       Explore(t, ireg);
       region = RegionPtr(ireg);
     }

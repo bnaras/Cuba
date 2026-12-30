@@ -34,7 +34,8 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   Result *res;
   count comp, iregion;
   number nwant, err;
-  real nneed;
+  real nneed, missing;
+  creal nwantmax = NWANTMAX/40.;	/* up to 39 times this is a number */
   ML_ONLY(number neff;)
   int fail;
 
@@ -134,7 +135,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   if( t->phase == 1 ) {
     if( VERBOSE ) Print("\nPartitioning phase:");
 
-    if( ini ) Iterate(t, 0, INIDEPTH, 0, NULL);
+    if( ini ) Iterate(t, 0, INIDEPTH, 0, NUMBER_MAX, NULL);
 
     for( ; ; ++state->iter ) {
       Totals *maxtot;
@@ -218,7 +219,7 @@ if( StateWriteTest(t) ) { \
         else if( ++state->pass > t->maxpass && n >= t->mineval ) break;
       }
 
-      Iterate(t, maxtot->iregion, DEPTH, -1, NULL);
+      Iterate(t, maxtot->iregion, DEPTH, -1, NUMBER_MAX, NULL);
     }
   }
 
@@ -233,13 +234,14 @@ if( StateWriteTest(t) ) { \
     tot->maxerrsq = Sq(maxerr);
     tot->mindevsq = tot->maxerrsq*Sq(t->mindeviation);
   }
-  nwant = (number)Min(ceil(nneed), NWANTMAX/40.);
+  nwant = (number)Min(ceil(nneed), nwantmax);
 
   err = SamplesLookup(t, &t->samples[1], t->key2, nwant,
     (t->maxeval - t->neval)/t->nregions + 1, t->samples[0].n + 1);
 
-  /* the number of points needed to reach the desired accuracy */
-  fail = Unmark(err)*t->nregions;
+  /* the number of points needed to reach the desired accuracy,
+     which can be too large for an integer */
+  missing = (real)Unmark(err)*t->nregions;
 
   if( Marked(err) ) {
     if( VERBOSE ) Print("\nNot enough samples left for main integration.");
@@ -251,7 +253,7 @@ if( StateWriteTest(t) ) { \
     bool can_adjust = (t->key3 == 1 &&
       t->samples[1].sampler != SampleRule &&
       (t->key2 < 0 || t->samples[1].neff < MAXPRIME));
-    count df, nlimit;
+    count df;
 
     SamplesAlloc(t, &t->samples[1]);
 
@@ -262,7 +264,6 @@ if( StateWriteTest(t) ) { \
       Print(out);
     }
 
-    nlimit = t->maxeval - t->nregions*t->samples[1].n;
     df = 0;
 
 #define CopyPhaseResults(f) \
@@ -279,6 +280,7 @@ if( StateWriteTest(t) ) { \
       Region *region;
       char *oe = out;
       size_t avail = sizeof out;
+      number nlimit;
       int todo;
 
 refine:
@@ -294,52 +296,64 @@ refine:
              tot < Tot; ++res, ++tot )
           tot->spreadsq -= Sq(res->spread);
 
-      nlimit += t->samples[1].n;
+      /* the regions after this one must still be sampled */
+      nlimit = t->maxeval -
+        (t->nregions - state->iregion - 1)*t->samples[1].n;
       todo = 0;
 
       for( res = RegionResult(region), tot = state->totals;
            tot < Tot; ++tot ) {
-        if( t->neval < nlimit ) {
-          creal avg2 = tot->phase[1].avg;
-          creal diffsq = Sq(avg2 - tot->phase[0].avg);
+        creal avg2 = tot->phase[1].avg;
+        creal diffsq = Sq(avg2 - tot->phase[0].avg);
 
-          if( res->err*tot->nneed > res->spread ||
-              diffsq > Max(t->maxchisq*(Var(0) + Var(1)), EPS*Sq(avg2)) ) {
-            if( t->key3 && diffsq > tot->mindevsq ) {
-              if( t->key3 == 1 ) {
-                if( VERBOSE > 2 ) Print("\nSplit");
-                t->phase = 1;
-                Iterate(t, state->iregion, POSTDEPTH, 1, state->totals);
+        if( res->err*tot->nneed > res->spread ||
+            diffsq > Max(t->maxchisq*(Var(0) + Var(1)), EPS*Sq(avg2)) ) {
+          bool refine = t->key3 && diffsq > tot->mindevsq;
 
-                if( can_adjust ) {
-                  cnumber nnew = (tot->spreadsq/Sq(NWANTMAX) > tot->maxerrsq) ?
-                    NWANTMAX :
-                    (number)ceil(sqrtx(tot->spreadsq/tot->maxerrsq));
-                  if( nnew > nwant + nwant/64 ) {
-                    cnumber err = SamplesLookup(t, &t->samples[1], t->key2, nnew,
-                      (t->maxeval - t->neval)/t->nregions + 1, t->samples[1].n);
-                    fail += Unmark(err)*t->nregions;
-                    nwant = nnew;
-                    SamplesFree(&t->samples[1]);
-                    SamplesAlloc(t, &t->samples[1]);
+          if( t->neval >= nlimit ) {
+            if( !refine ) continue;
+            /* no evaluations are left to sample this region once more */
+            missing += t->samples[1].n;
+            break;
+          }
 
-                    if( t->key2 > 0 && t->samples[1].neff >= MAXPRIME )
-                      can_adjust = false;
+          if( refine ) {
+            if( t->key3 == 1 ) {
+              if( VERBOSE > 2 ) Print("\nSplit");
+              t->phase = 1;
+              Iterate(t, state->iregion, POSTDEPTH, 1, nlimit, state->totals);
 
-                    if( VERBOSE > 2 ) {
-                      snprintf(out, sizeof out, "Sampling remaining " COUNT
-                        " regions with " NUMBER " points per region.",
-                        t->nregions, t->samples[1].neff);
-                      Print(out);
-                    }
+              if( can_adjust ) {
+                cnumber nnew = (number)(
+                  (tot->spreadsq/Sq(nwantmax) > tot->maxerrsq) ? nwantmax :
+                    ceil(sqrtx(tot->spreadsq/tot->maxerrsq)));
+                if( nnew > nwant + nwant/64 ) {
+                  Samples samples = t->samples[1];
+                  cnumber err = SamplesLookup(t, &samples, t->key2, nnew,
+                    (t->maxeval - t->neval)/t->nregions + 1, samples.n);
+                  missing += (real)Unmark(err)*t->nregions;
+                  nwant = nnew;
+                  if( Marked(err) ) goto refine;	/* no room for more */
+                  SamplesFree(&t->samples[1]);
+                  SamplesAlloc(t, &samples);
+                  t->samples[1] = samples;
+
+                  if( t->key2 > 0 && t->samples[1].neff >= MAXPRIME )
+                    can_adjust = false;
+
+                  if( VERBOSE > 2 ) {
+                    snprintf(out, sizeof out, "Sampling remaining " COUNT
+                      " regions with " NUMBER " points per region.",
+                      t->nregions, t->samples[1].neff);
+                    Print(out);
                   }
                 }
-                goto refine;
               }
-              todo |= 3;
+              goto refine;
             }
-            todo |= 1;
+            todo |= 3;
           }
+          todo |= 1;
         }
       }
 
@@ -459,6 +473,8 @@ refine:
 
     ML_ONLY(neff = 1;)
   }
+
+  fail = (int)Min(missing, INT_MAX);
 
 #ifdef MLVERSION
   if( REGIONS ) {
