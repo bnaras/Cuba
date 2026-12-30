@@ -80,19 +80,22 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 
   if( StateReadTest(t) ) {
     StateReadOpen(t, fd) {
-      Pool *prev = NULL;
-      int size;
+      Pool **last = &cur;
+      count npools;
       if( read(fd, state, statesize) != statesize ||
           state->signature != StateSignature(t, 4) ) break;
+      npools = (state->nregions - 1)/POOLSIZE + 1;
+      if( st.st_size != statesize + npools*sizeof(Pool) +
+                        state->nregions*regionsize ) break;
       t->neval = state->neval;
       t->nregions = state->nregions;
-      do {
-        MemAlloc(cur, poolsize);
-        cur->next = prev;
-        prev = cur;
-        size = read(fd, cur, poolsize);
-      } while( size == poolsize );
-      if( size != state->ncur*regionsize ) break;
+      for( npool = state->ncur; npools > 0; npool = POOLSIZE, --npools ) {
+        MemAlloc(pool, poolsize);
+        StateRead(fd, pool, sizeof(Pool) + npool*regionsize);
+        pool->next = NULL;  /* the file has the address of an earlier run */
+        *last = pool;
+        last = &pool->next;
+      }
     } StateReadClose(t, fd);
   }
 
@@ -234,13 +237,13 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 
     if( StateWriteTest(t) ) {
       StateWriteOpen(t, fd) {
-        Pool *prev = cur;
         state->signature = StateSignature(t, 4);
         state->nregions = t->nregions;
         state->neval = t->neval;
         StateWrite(fd, state, statesize);
-        while( (prev = prev->next) ) StateWrite(fd, prev, poolsize);
-        StateWrite(fd, cur, state->ncur*regionsize);
+        npool = state->ncur;
+        for( pool = cur; pool; npool = POOLSIZE, pool = pool->next )
+          StateWrite(fd, pool, sizeof(Pool) + npool*regionsize);
       } StateWriteClose(t, fd);
     }
   }

@@ -211,7 +211,10 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
       StateWriteOpen(t, fd) {
         StateWrite(fd, state, statesize);
       } StateWriteClose(t, fd);
-      if( t->neval >= t->maxeval ) break;
+      if( t->neval >= t->maxeval ) {
+        --state->niter;  /* as without a state file, for prob */
+        break;
+      }
     }
   }
 
