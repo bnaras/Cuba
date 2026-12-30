@@ -138,6 +138,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   if( t->phase == 1 ) {
     if( VERBOSE ) Print("\nPartitioning phase:");
 
+    /* The first division is always complete. The later ones stop at maxeval. */
     if( ini ) Iterate(t, 0, INIDEPTH, 0, NUMBER_MAX, NULL);
 
     for( ; ; ++state->iter ) {
@@ -222,7 +223,7 @@ if( StateWriteTest(t) ) { \
         else if( ++state->pass > t->maxpass && n >= t->mineval ) break;
       }
 
-      Iterate(t, maxtot->iregion, DEPTH, -1, NUMBER_MAX, NULL);
+      Iterate(t, maxtot->iregion, DEPTH, -1, t->maxeval, NULL);
     }
   }
 
