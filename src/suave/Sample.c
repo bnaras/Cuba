@@ -80,7 +80,7 @@ static void Sample(This *t, cnumber nnew, Region *region,
     creal weight = fabsx(*w++);
     ++n;
 
-    for( c = cumul, comp = 0; c < C; ++c ) {      
+    for( c = cumul, comp = 0; c < C; ++c, ++comp ) {
       creal wfun = weight*(*f++);
       c->sum += wfun;
       c->sqsum += Sq(wfun);
@@ -150,21 +150,24 @@ static void Sample(This *t, cnumber nnew, Region *region,
 
   if( VERBOSE > 2 ) {
     char *p = s;
-    size_t avail = t->ncomp * chars;
-    char *p0 = p + t->ndim*64;
+    size_t avail = t->ndim*64;
+    char *p0 = s + t->ndim*64;
     char *msg = "\nRegion (" REALF ") - (" REALF ")";
 
     for( b = bounds; b < B; ++b ) {
       safe_sprintf(&p, &avail, msg, b->lower, b->upper);
       msg = "\n       (" REALF ") - (" REALF ")";
     }
-
-    for( comp = 0, res = region->result;
-         comp < t->ncomp; ++comp, ++res ) {
-      safe_sprintf(&p, &avail, "%s  \tchisq " REAL " (" COUNT " df)",
-		   p0, SHOW(res->chisq), df);
-    }
     Print(s);
+
+    /* The text of each component begins with a newline, but Print has
+       just added one.  It is empty if no set of samples was used. */
+    for( comp = 0, res = region->result;
+         comp < t->ncomp; ++comp, ++res, p0 += chars ) {
+      safe_sprintf(&ss[comp], &ss_avail[comp],
+        "  \tchisq " REAL " (" COUNT " df)", SHOW(res->chisq), df);
+      Print(p0 + (*p0 == '\n'));
+    }
     free(ss);
   }
 }

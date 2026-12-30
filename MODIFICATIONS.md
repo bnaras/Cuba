@@ -41,6 +41,7 @@ in the original files have been kept.
 | April 2025 | `src/common/sock.h` | Debugging messages use R warnings. |
 | April 2025 to April 2026 | `src/common/r_helpers.c`, `r_helpers.h` | New files. |
 | December 2026 | `src/common/Fork.c`, `Parallel.c`, `sock.h` (deleted), `CSample.c`, `Data.c`, `Global.c`, `MSample.c`, `stddecl.h`; `cuba.h`; `makefile.in`; `decl.h`, `Integrate.c` and the main file in `src/cuhre`, `src/divonne`, `src/suave`, `src/vegas`; `Explore.c`, `Iterate.c` in `src/divonne` | The code that samples in several processes, with sockets and shared memory, is removed. The R package never compiled it. The functions `cubafork`, `cubawait`, `cubacores`, `cubaaccel`, `cubainit` and `cubaexit` are gone. The argument `spin` of the four routines is kept, but ignored. |
+| December 2026 | `src/suave/Sample.c` | The messages with the verbosity level 3 are right for all numbers of dimensions and components. The original attributes the samples of all components to the first one. Since May 2025, the message also stopped the integration in three or more dimensions. |
 
 The lines above about `cubafun_`, `cubainit`, `cubaexit`, `Fork.c`,
 `Parallel.c` and `sock.h` from 2023 and 2025 describe changes to code that was
