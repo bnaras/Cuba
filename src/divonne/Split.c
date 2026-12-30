@@ -14,6 +14,11 @@
 #define LHSTOL .1
 #define GAMMATOL .1
 
+/* The search for the cuts can go back and forth between two places, while
+   the error becomes smaller by 1e-10 of itself in each step. So it needs a
+   limit. Without such a case, it took at most 18 steps in 97,559 searches. */
+#define MAXSTEPS 100
+
 /* the next four macros must be in sync with the typedef of Bounds! */
 #define Lower(d) (2*d)
 #define Upper(d) (2*d + 1)
@@ -135,7 +140,7 @@ static count FindCuts(This *t, Cut *cut, Bounds *bounds, creal vol,
   count ncuts = 0, icut;
   Vector(real, delta, 2*NDIM);
   real gamma, fgamma, lhssq;
-  count dim, div;
+  count dim, div, step = 0;
 
   for( dim = 0; dim < t->ndim; ++dim ) {
     cBounds *b = &bounds[dim];
@@ -251,6 +256,7 @@ repeat:
          at xmajor, both are infinite. Then repeating moves the cut to
          xmajor, and does not end if gamma is not positive there. */
       if( lhssqnew == lhssq ) break;
+      if( ++step == MAXSTEPS ) break;
       lhssq = lhssqnew;
       goto repeat;
     }
