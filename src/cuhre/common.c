@@ -9,13 +9,13 @@
 #include "ChiSquare.c"
 #include "Rule.c"
 
-/* The rules for more than 3 dimensions have 2^ndim points and some more,
-   and their number is an int (n in Rule). */
-enum { RULE_MAXDIM = 30 };
-
 static inline bool BadDimension(cThis *t)
 {
-  if( t->ndim > MAXDIM || t->ndim > RULE_MAXDIM ) return true;
+  if( t->ndim > MAXDIM ) return true;
+  /* All points of a region are stored, 2^ndim and some more.  Refuse
+     more than 2^31 coordinates and values, 17 GB, as their number is
+     an int in the original. */
+  if( ldexp(t->ndim + t->ncomp, t->ndim) > INT_MAX ) return true;
   return t->ndim < 1;
 }
 
