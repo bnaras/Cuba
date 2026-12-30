@@ -35,10 +35,6 @@ static inline realL MinL(crealL a, crealL b) {
   return (a < b) ? a : b;
 }
 
-static inline realL MaxL(crealL a, crealL b) {
-  return (a > b) ? a : b;
-}
-
 /*********************************************************************/
 
 static void Fluct(cThis *t, Var *var,
@@ -63,7 +59,7 @@ static void Fluct(cThis *t, Var *var,
     for( dim = 0; dim < t->ndim; ++dim ) {
       Var *v = &var[2*dim + (*x++ >= .5*(b[dim].lower + b[dim].upper))];
       crealL f = v->fluct + ft;
-      v->fluct = MaxL(f, REALL_MAX/2);
+      v->fluct = MinL(f, REALL_MAX/2);
       ++v->n;
     }
   }
