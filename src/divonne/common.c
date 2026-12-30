@@ -61,13 +61,20 @@ static inline void AllocGiven(This *t)
           dgiven += t->ndim;
         }
       }
-      t->phase = 0;
-      DoSample(t, t->ngiven, xgiven, fgiven);
 #endif
     }
   }
 
+  /* From here on, t->xgiven is our own copy. It is freed at the end, also if
+     the integrand aborts at the given points. */
   t->xgiven = xgiven;
   t->fgiven = fgiven;
+
+#ifndef MLVERSION
+  if( t->ngiven ) {
+    t->phase = 0;
+    DoSample(t, t->ngiven, xgiven, fgiven);
+  }
+#endif
 }
 

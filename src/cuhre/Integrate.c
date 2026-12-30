@@ -39,7 +39,9 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   Totals *tot, *Tot = state->totals + t->ncomp;
   Result *res, *resL, *resR;
   Bounds *b, *B;
-  Pool *cur = NULL, *pool;
+  /* cur changes after setjmp and is needed after longjmp, so it is volatile */
+  Pool *volatile cur = NULL;
+  Pool *pool;
   Region *region;
   count comp, ipool, npool;
   int fail;
@@ -81,7 +83,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 
   if( StateReadTest(t) ) {
     StateReadOpen(t, fd) {
-      Pool **last = &cur;
+      Pool *volatile *last = &cur;
       count npools;
       if( read(fd, state, statesize) != statesize ||
           state->signature != StateSignature(t, 4) ) break;

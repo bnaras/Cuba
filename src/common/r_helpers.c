@@ -6,8 +6,10 @@
 /* The library calls this only if it cannot allocate memory, see Die in stddecl.h. */
 void invoke_r_exit(void) {
     /* Parenthesized to silence the Rcpp Rf_error-scanner warning
-       (RcppCore/Rcpp#1247). Pure-C exit path from the Cuba library;
-       no C++ objects on the stack, longjmp semantics are safe. */
+       (RcppCore/Rcpp#1247). This jumps over the library and over the C++
+       code that called it. So the memory of this integration and a few
+       small R objects are not released. The library has no other way to
+       report that it is out of memory. */
     (Rf_error)("The Cuba library cannot allocate enough memory");
 }
 

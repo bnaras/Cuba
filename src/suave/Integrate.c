@@ -25,7 +25,8 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   Array(Var, var, NDIM, 2);
   Vector(char, out, 128*NCOMP + 256);
 
-  Region *anchor = NULL, *region = NULL;
+  /* both change after setjmp and are needed after longjmp, so they are volatile */
+  Region *volatile anchor = NULL, *volatile region = NULL;
   Result *tot, *Tot = state->totals + t->ncomp;
   Result *res, *resL, *resR;
   Bounds *b, *B;
@@ -71,7 +72,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     StateReadOpen(t, fd) {
       count iregion;
       size_t totsize;
-      Region **last = &anchor;
+      Region *volatile *last = &anchor;
       if( read(fd, state, statesize) != statesize ||
           state->signature != StateSignature(t, 2) ) break;
       t->nregions = state->nregions;
@@ -126,7 +127,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   for( ; ; ) {
     Var *vLR;
     real maxratio, maxerr, minfluct, bias, mid;
-    Region *regionL, *regionR, *reg, **parent, **par;
+    Region *regionL, *regionR, *reg, *volatile *parent, *volatile *par;
     Bounds *bounds, *boundsL, *boundsR;
     count maxcomp, bisectdim;
     number n, nL, nR, nnewL, nnewR;
