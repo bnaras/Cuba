@@ -77,7 +77,7 @@ void *alloca (size_t);
 #define DIV_ONLY(...)
 #endif
 
-#define SAMPLESIZE (NW + t->ndim + t->ncomp)*sizeof(real)
+#define SAMPLESIZE ((NW + t->ndim + t->ncomp)*sizeof(real))
 
 
 enum { uninitialized = 0x61627563 };

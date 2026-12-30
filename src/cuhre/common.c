@@ -9,9 +9,13 @@
 #include "ChiSquare.c"
 #include "Rule.c"
 
+/* The rules for more than 3 dimensions have 2^ndim points and some more,
+   and their number is an int (n in Rule). */
+enum { RULE_MAXDIM = 30 };
+
 static inline bool BadDimension(cThis *t)
 {
-  if( t->ndim > MAXDIM ) return true;
+  if( t->ndim > MAXDIM || t->ndim > RULE_MAXDIM ) return true;
   return t->ndim < 1;
 }
 

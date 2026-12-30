@@ -72,7 +72,8 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 
   RuleAlloc(t);
   t->mineval = IMax(t->mineval, t->rule.n + 1);
-  MemAlloc(t->frame, t->rule.n*SAMPLESIZE);
+  /* unlike malloc, calloc notices if the number of bytes overflows */
+  Die(t->frame = calloc(t->rule.n, SAMPLESIZE));
 
   if( (fail = setjmp(t->abort)) ) goto abort;
 

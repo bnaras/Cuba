@@ -3,11 +3,12 @@
 #include <stddef.h>
 #include <R.h>
 
+/* The library calls this only if it cannot allocate memory, see Die in stddecl.h. */
 void invoke_r_exit(void) {
     /* Parenthesized to silence the Rcpp Rf_error-scanner warning
        (RcppCore/Rcpp#1247). Pure-C exit path from the Cuba library;
        no C++ objects on the stack, longjmp semantics are safe. */
-    (Rf_error)("Error invoked from Cuba library");
+    (Rf_error)("The Cuba library cannot allocate enough memory");
 }
 
 /**

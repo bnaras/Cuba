@@ -23,8 +23,8 @@ static inline void DoSample(This *t, number n, creal *x, real *f
           VES_ONLY(, w, &iter)
           DIV_ONLY(, &t->phase)) == ABORT ) longjmp(t->abort, -99);
     VES_ONLY(w += nvec;)
-    x += nvec*t->ndim;
-    f += nvec*t->ncomp;
+    x += (size_t)nvec*t->ndim;
+    f += (size_t)nvec*t->ncomp;
   }
 }
 

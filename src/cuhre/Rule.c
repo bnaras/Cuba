@@ -663,7 +663,7 @@ static void Sample(This *t, Region *region)
   csize_t setsize = SetSize;
   creal vol = ldexp(1., -region->div);
 
-  real *x = t->frame, *f = x + t->rule.n*t->ndim;
+  real *x = t->frame, *f = x + (size_t)t->rule.n*t->ndim;
   Set *first = t->rule.first, *last = t->rule.last, *s;
   Bounds *b, *B = region->bounds + t->ndim;
   Result *result = RegionResult(region), *res, *Res = result + t->ncomp;
