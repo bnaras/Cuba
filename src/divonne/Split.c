@@ -246,6 +246,11 @@ repeat:
       }
 
       if( lhssqnew < Sq((1 + fmax)*LHSTOL) ) break;
+
+      /* Repeat only if this step was better. If the integrand is infinite
+         at xmajor, both are infinite. Then repeating moves the cut to
+         xmajor, and does not end if gamma is not positive there. */
+      if( lhssqnew == lhssq ) break;
       lhssq = lhssqnew;
       goto repeat;
     }
