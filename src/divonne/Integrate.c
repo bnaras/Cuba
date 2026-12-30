@@ -302,7 +302,7 @@ refine:
       todo = 0;
 
       for( res = RegionResult(region), tot = state->totals;
-           tot < Tot; ++tot ) {
+           tot < Tot; ++res, ++tot ) {
         creal avg2 = tot->phase[1].avg;
         creal diffsq = Sq(avg2 - tot->phase[0].avg);
 
