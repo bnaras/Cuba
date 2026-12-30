@@ -91,8 +91,6 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   if( BadComponent(t) ) return -2;
   if( BadDimension(t) ) return -1;
 
-  t->epsabs = Max(t->epsabs, NOTZERO);
-
   RuleAlloc(t);
   t->mineval = IMax(t->mineval, t->rule.n + 1);
   /* unlike malloc, calloc notices if the number of bytes overflows */
@@ -174,7 +172,8 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     maxratio = -INFTY;
     maxcomp = 0;
     for( tot = state->totals, comp = 0; tot < Tot; ++tot, ++comp ) {
-      creal ratio = tot->err/MaxErr(tot->avg);
+      /* The tolerance can be 0. A component without an error has converged. */
+      creal ratio = (tot->err == 0) ? 0 : tot->err/MaxErr(tot->avg);
       if( ratio > maxratio ) {
         maxratio = ratio;
         maxcomp = comp;
