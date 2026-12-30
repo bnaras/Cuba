@@ -17,6 +17,7 @@ typedef const Result cResult;
 
 typedef struct {
   real avg, err, lastavg, lasterr;
+  real toperr;	/* the largest lasterr since the regions were summed */
   real weightsum, avgsum;
   real guess, chisum, chisqsum, chisq;
 } Totals;
