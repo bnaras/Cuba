@@ -353,6 +353,10 @@ typedef unsigned int state_t;
 #define SOBOL_MINDIM 1
 #define SOBOL_MAXDIM 40
 
+/* The sequence has 2^(SOBOL_BITS + 1) - 1 points. With 30, these are as
+   many as an int can count, and all direction numbers fit into an int. */
+#define SOBOL_BITS 30
+
 /* length of state vector */
 #define MERSENNE_N 624
 
@@ -365,7 +369,7 @@ typedef struct {
   union {
     struct {
       real norm;
-      number v[SOBOL_MAXDIM][30], prev[SOBOL_MAXDIM];
+      number v[SOBOL_MAXDIM][SOBOL_BITS + 1], prev[SOBOL_MAXDIM];
       number seq;
     } sobol;
     struct {

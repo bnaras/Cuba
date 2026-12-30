@@ -87,10 +87,10 @@ static inline void SobolIni(This *t)
     369,   1,   1,   3,   7,  31,  15,  45,  23,
     299,   1,   3,   3,   9,   9,  25, 107,  39 };
 
-  count dim, bit, nbits;
-  number *pini = ini, max;
+  enum { nbits = SOBOL_BITS };
+  count dim, bit;
+  number *pini = ini;
 
-  for( nbits = 0, max = t->maxeval; max; max >>= 1 ) ++nbits;
   t->rng.sobol.norm = ldexp(.5, -nbits);
 
   for( bit = 0; bit <= nbits; ++bit )
