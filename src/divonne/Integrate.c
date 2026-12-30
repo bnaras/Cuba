@@ -458,6 +458,16 @@ refine:
       prob[comp] = ChiSquare(tot->chisq, df);
     }
 
+    /* The number of points can turn out to be too small, or it is fixed by
+       key2.  As in the plan above, the error is taken to be proportional to
+       1/number of points. */
+    for( comp = 0; comp < t->ncomp; ++comp ) {
+      creal ratio = error[comp]/MaxErr(integral[comp]);
+      if( ratio > 1 )
+        missing = Max(missing,
+          ceil((ratio - 1)*t->nregions*t->samples[1].n));
+    }
+
     if( VERBOSE > 2 ) {
       char *oe = out;
       size_t avail = sizeof out;
