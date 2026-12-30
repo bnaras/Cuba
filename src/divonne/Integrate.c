@@ -108,11 +108,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   }
 
   if( ini ) {
-#if MLVERSION
-    t->neval = t->ngiven;
-#else
-    t->neval = 0;
-#endif
+    t->neval = t->ngiven;	/* AllocGiven has sampled these points */
     t->neval_opt = 0;
     t->neval_cut = 0;
     t->nrand = 0;
