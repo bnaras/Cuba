@@ -149,7 +149,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 
     maxratio = -INFTY;
     maxcomp = 0;
-    for( tot = state->totals, comp = 0; tot < Tot; ++tot ) {
+    for( tot = state->totals, comp = 0; tot < Tot; ++tot, ++comp ) {
       creal ratio = tot->err/MaxErr(tot->avg);
       if( ratio > maxratio ) {
         maxratio = ratio;
