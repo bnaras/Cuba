@@ -26,6 +26,29 @@ typedef struct {
   Totals totals[];
 } State;
 
+/* Set the totals to the sums over all regions. */
+
+static void SumRegions(cThis *t, State *state, Pool *pool)
+{
+  csize_t regionsize = RegionSize;
+  Totals *tot, *Tot = state->totals + t->ncomp;
+  count ipool, npool;
+
+  for( tot = state->totals; tot < Tot; ++tot )
+    tot->lastavg = tot->lasterr = 0;
+
+  for( npool = state->ncur; pool; npool = POOLSIZE, pool = pool->next )
+    for( ipool = 0; ipool < npool; ++ipool ) {
+      cResult *res = RegionResult(RegionPtr(pool, ipool));
+      for( tot = state->totals; tot < Tot; ++res, ++tot ) {
+        tot->lastavg += res->avg;
+        tot->lasterr += res->err;
+      }
+    }
+
+  for( tot = state->totals; tot < Tot; ++tot ) tot->toperr = tot->lasterr;
+}
+
 static int Integrate(This *t, real *integral, real *error, real *prob)
 {
   StateDecl;
@@ -69,8 +92,6 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
 
   if( BadComponent(t) ) return -2;
   if( BadDimension(t) ) return -1;
-
-  t->epsabs = Max(t->epsabs, NOTZERO);
 
   RuleAlloc(t);
   t->mineval = IMax(t->mineval, t->rule.n + 1);
@@ -120,7 +141,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     for( res = RegionResult(region), tot = state->totals;
          tot < Tot; ++res, ++tot ) {
       tot->avg = tot->lastavg = tot->guess = res->avg;
-      tot->err = tot->lasterr = res->err;
+      tot->err = tot->lasterr = tot->toperr = res->err;
       tot->weightsum = 1/Max(Sq(res->err), NOTZERO);
       tot->avgsum = tot->weightsum*res->avg;
       tot->chisq = tot->chisqsum = tot->chisum = 0;
@@ -130,6 +151,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   /* main iteration loop */
   for( ; ; ) {
     count maxcomp, bisectdim;
+    bool sum = false;
     real maxratio, maxerr;
     Region *regionL, *regionR;
     Bounds *bL, *bR;
@@ -152,7 +174,8 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     maxratio = -INFTY;
     maxcomp = 0;
     for( tot = state->totals, comp = 0; tot < Tot; ++tot, ++comp ) {
-      creal ratio = tot->err/MaxErr(tot->avg);
+      /* The tolerance can be 0. A component without an error has converged. */
+      creal ratio = (tot->err == 0) ? 0 : tot->err/MaxErr(tot->avg);
       if( ratio > maxratio ) {
         maxratio = ratio;
         maxcomp = comp;
@@ -204,7 +227,7 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
          resR = RegionResult(regionR),
          tot = state->totals;
          tot < Tot; ++res, ++resL, ++resR, ++tot ) {
-      real diff, err, w, avg, sigsq;
+      real diff, err;
 
       tot->lastavg += diff = resL->avg + resR->avg - res->avg;
 
@@ -218,6 +241,18 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
       resL->err += diff;
       resR->err += diff;
       tot->lasterr += resL->err + resR->err - res->err;
+
+      tot->toperr = Max(tot->toperr, tot->lasterr);
+      if( tot->lasterr < .1*tot->toperr ) sum = true;
+    }
+
+    /* The differences leave rounding errors in the totals. If the error has
+       become much smaller, they can be larger than what is left, and the
+       error could be negative. So the regions are then summed again. */
+    if( sum ) SumRegions(t, state, cur);
+
+    for( tot = state->totals; tot < Tot; ++tot ) {
+      real w, avg, sigsq;
 
       tot->weightsum += w = 1/Max(Sq(tot->lasterr), NOTZERO);
       sigsq = 1/tot->weightsum;
