@@ -70,7 +70,6 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
       BadDimension(t, t->key2) ||
       ((t->key3 & -2) && BadDimension(t, t->key3)) ) return -1;
 
-  AllocGiven(t);
   SamplesIni(&t->samples[0]);
   SamplesIni(&t->samples[1]);
   SamplesIni(&t->samples[2]);
@@ -79,8 +78,12 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
     IniRandom(t);
   t->epsabs = Max(t->epsabs, NOTZERO);
   t->totals = state->totals;
+  t->region = NULL;
 
   if( (fail = setjmp(t->abort)) ) goto abort;
+
+  /* This samples the given points, so the integrand can already abort. */
+  AllocGiven(t);
 
   SamplesLookup(t, &t->samples[0], t->key1,
     (number)47, (number)INT_MAX, (number)0);
