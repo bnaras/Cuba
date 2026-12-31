@@ -40,9 +40,19 @@ static inline real Dot(ccount n, creal *a, creal *b)
 
 /*********************************************************************/
 
+/* The squares can be too large for a number although the length is not.
+   An infinite length would give LineSearch a tolerance of 0, and it would
+   not end. */
+
 static inline real Length(ccount n, creal *vec)
 {
-  return sqrtx(Dot(n, vec, vec));
+  real sum = Dot(n, vec, vec), largest = 1;
+  if( sum > REAL_MAX ) {
+    count i;
+    for( i = 0; i < n; ++i ) largest = Max(largest, fabsx(vec[i]));
+    for( sum = i = 0; i < n; ++i ) sum += Sq(vec[i]/largest);
+  }
+  return largest*sqrtx(sum);
 }
 
 /*********************************************************************/
