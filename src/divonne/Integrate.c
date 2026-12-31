@@ -21,6 +21,14 @@ typedef struct {
   Totals totals[];
 } State;
 
+/* How many times too large an error or a spread is.  The tolerance can be 0.
+   A component without an error has converged. */
+
+static inline real Excess(creal err, creal maxerr)
+{
+  return (err == 0) ? 0 : err/maxerr;
+}
+
 static int Integrate(This *t, real *integral, real *error, real *prob)
 {
   StateDecl;
@@ -76,7 +84,6 @@ static int Integrate(This *t, real *integral, real *error, real *prob)
   RuleAlloc(t);
   if( IsSobol(t->key1) | IsSobol(t->key2) | IsSobol(t->key3) )
     IniRandom(t);
-  t->epsabs = Max(t->epsabs, NOTZERO);
   t->totals = state->totals;
   t->region = NULL;
 
@@ -213,7 +220,7 @@ if( StateWriteTest(t) ) { \
 
       if( t->neval > t->maxeval ) break;
 
-      nneed = maxtot->spread/MaxErr(maxtot->avg);
+      nneed = Excess(maxtot->spread, MaxErr(maxtot->avg));
       if( nneed < MAXPRIME ) {
         cnumber n = t->neval + t->nregions*(number)ceil(nneed);
         if( n < state->nmin ) {
@@ -233,7 +240,7 @@ if( StateWriteTest(t) ) { \
   nneed = 2*t->samples[0].neff;
   for( tot = state->totals; tot < Tot; ++tot ) {
     creal maxerr = MaxErr(tot->avg);
-    tot->nneed = tot->spread/maxerr;
+    tot->nneed = Excess(tot->spread, maxerr);
     nneed = Max(nneed, tot->nneed);
     tot->maxerrsq = Sq(maxerr);
     tot->mindevsq = tot->maxerrsq*Sq(t->mindeviation);
@@ -328,9 +335,11 @@ refine:
               Iterate(t, state->iregion, POSTDEPTH, 1, nlimit, state->totals);
 
               if( can_adjust ) {
+                /* rounding errors can make spreadsq negative */
+                creal excess = Excess(Max(tot->spreadsq, 0), tot->maxerrsq);
                 cnumber nnew = (number)(
-                  (tot->spreadsq/Sq(nwantmax) > tot->maxerrsq) ? nwantmax :
-                    ceil(sqrtx(tot->spreadsq/tot->maxerrsq)));
+                  (tot->maxerrsq < 0 || excess > Sq(nwantmax)) ? nwantmax :
+                    ceil(sqrtx(excess)));
                 if( nnew > nwant + nwant/64 ) {
                   Samples samples = t->samples[1];
                   cnumber err = SamplesLookup(t, &samples, t->key2, nnew,
@@ -466,7 +475,7 @@ refine:
        key2.  As in the plan above, the error is taken to be proportional to
        1/number of points. */
     for( comp = 0; comp < t->ncomp; ++comp ) {
-      creal ratio = error[comp]/MaxErr(integral[comp]);
+      creal ratio = Excess(error[comp], MaxErr(integral[comp]));
       if( ratio > 1 )
         missing = Max(missing,
           ceil((ratio - 1)*t->nregions*t->samples[1].n));
