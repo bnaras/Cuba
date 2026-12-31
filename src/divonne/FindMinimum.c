@@ -323,7 +323,7 @@ static Point LineSearch(This *t, ccount nfree, ccount *ifree,
     }
 
     for( cur.dx = distmin, cur.f = min.f, shift = -1; ;
-         cur.dx = Max(ldexp(distmin, shift), ftol), shift <<= 1 ) {
+         cur.dx = Max(ldexp(distmin, shift), ftol), shift *= 2 ) {
       for( i = 0; i < nfree; ++i ) {
         ccount dim = ifree[i];
         x[dim] = xini[dim] + cur.dx*p[i];
