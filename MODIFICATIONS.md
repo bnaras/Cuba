@@ -55,6 +55,7 @@ in the original files have been kept.
 | December 2026 | `src/divonne/common.c`, `src/divonne/Integrate.c` | The integrand can also stop the integration, by returning -999, at the points in `xgiven`. In the original, this crashes, because `setjmp` is called later. |
 | December 2026 | `src/cuhre/Integrate.c`, `src/suave/Integrate.c` | Pointers that change after `setjmp` and are needed after `longjmp` are `volatile`. In the original, their values are undefined then, and with the usual optimization, the memory of the regions is not freed if the integrand stops the integration. |
 | December 2026 | `src/divonne/FindMinimum.c` | A negative number is multiplied by 2, not shifted to the left. C does not define such a shift, and sanitizers report it. The results are the same. |
+| December 2026 | `src/common/stddecl.h`, `r_helpers.c`, `r_helpers.h` | State files also work on Windows. They are read as binary files, and a new state replaces the file of the last one. The original reads them as text, which Windows changes, and uses `rename`, which fails there if the file exists. So only the first state was saved, and it often could not be read. On other systems, nothing changes. |
 | December 2026 | `src/suave/Sample.c` | The messages with the verbosity level 3 are right for all numbers of dimensions and components. The original attributes the samples of all components to the first one. Since May 2025, the message also stopped the integration in three or more dimensions. |
 
 The lines above about `cubafun_`, `cubainit`, `cubaexit`, `Fork.c`,
