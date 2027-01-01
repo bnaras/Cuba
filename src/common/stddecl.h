@@ -208,9 +208,14 @@ enum { signature = 0x41425543 };
 #define StateReadTest(t) (t)->statefile && \
   stat((t)->statefile, &st) == 0 && (st.st_mode & 0400)
 
+/* Only Windows distinguishes text and binary files. mkstemp opens a binary one. */
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
+
 #define StateReadOpen(t, fd) do { \
   int fd; \
-  if( (fd = open((t)->statefile, O_RDONLY)) != -1 ) { \
+  if( (fd = open((t)->statefile, O_RDONLY | O_BINARY)) != -1 ) { \
     do
 
 #define StateRead(fd, buf, size) \
@@ -245,7 +250,7 @@ enum { signature = 0x41425543 };
 #define StateWriteClose(t, fd) \
     while( (--fail, 0) ); \
     close(fd); \
-    if( fail == 0 ) fail |= rename(statefile_tmp, (t)->statefile); \
+    if( fail == 0 ) fail |= replace_file(statefile_tmp, (t)->statefile); \
   } \
   if( fail | statemsg ) { \
     char s[512]; \

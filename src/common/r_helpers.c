@@ -3,6 +3,15 @@
 #include <stddef.h>
 #include <R.h>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+int replace_file(const char *from, const char *to) {
+  return MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING) ? 0 : -1;
+}
+#endif
+
 /* The library calls this only if it cannot allocate memory, see Die in stddecl.h. */
 void invoke_r_exit(void) {
     /* Parenthesized to silence the Rcpp Rf_error-scanner warning
